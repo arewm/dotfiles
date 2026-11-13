@@ -86,6 +86,8 @@ devaipod-start() {
 #   rhtgoose-flash-bare   unsandboxed session (gemini-2.5-flash-lite)
 #   rhtgoose-glm          unsandboxed EnMaaS session  (GLM 5.3, low effort)
 #   rhtgoose-glm-high     unsandboxed EnMaaS session  (GLM 5.3, high effort)
+#   rhtgoose-muse         unsandboxed EnMaaS session  (Muse Spark, low effort)
+#   rhtgoose-muse-high    unsandboxed EnMaaS session  (Muse Spark, high effort)
 #   rhtagoose             sandboxed session  (claude-sonnet-5)
 #   rhtagoose-bare        unsandboxed session (claude-sonnet-5)
 #   rhogoose              sandboxed session  (openai: gpt-5.6-luna / planner: gpt-5.6-terra)
@@ -262,6 +264,21 @@ rhtgoose-glm() {
 rhtgoose-glm-high() {
   GOOSE_PROVIDER="enmaas-anthropic" \
   GOOSE_MODEL="rits/zai-org/glm-5-3" \
+  GOOSE_THINKING_EFFORT="high" \
+  _goose_run -- goose "$@"
+}
+
+# EnMaaS hosted Muse Spark (requires ENMAAS_KEY). Mirrors rhtgoose-glm pattern.
+rhtgoose-muse() {
+  GOOSE_PROVIDER="enmaas-openai" \
+  GOOSE_MODEL="rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4" \
+  GOOSE_THINKING_EFFORT="low" \
+  _goose_run -- goose "$@"
+}
+
+rhtgoose-muse-high() {
+  GOOSE_PROVIDER="enmaas-openai" \
+  GOOSE_MODEL="rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4" \
   GOOSE_THINKING_EFFORT="high" \
   _goose_run -- goose "$@"
 }
