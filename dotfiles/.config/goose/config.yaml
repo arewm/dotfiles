@@ -134,7 +134,7 @@ extensions:
 GOOSE_REVIEWER_POOL:
 - name: anthropic-review
   provider: enmaas-anthropic
-  model: glm-5-3-high
+  model: rits/zai-org/glm-5-3
 - name: openai-review
   provider: enmaas-openai
   model: gpt-6-luna
@@ -144,10 +144,16 @@ GOOSE_REVIEWER_POOL:
 providers:
   enmaas-anthropic:
     enabled: true
-    model: glm-5-3-low
+    model: rits/zai-org/glm-5-3
     configured: true
   enmaas-openai:
     enabled: true
     model: gpt-6-luna
     configured: true
+  enmaas:
+    enabled: true
+    model: rits/zai-org/glm-5-3
+    configured: true
 active_provider: enmaas-anthropic
+plugins:
+ATOMIC_CHAT_HOST: enmaas-openai

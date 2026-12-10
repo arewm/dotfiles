@@ -1,0 +1,32 @@
+{
+  "name": "enmaas",
+  "engine": "anthropic",
+  "engines": [
+    "openai"
+  ],
+  "also_registers_as": [
+    "enmaas-anthropic",
+    "enmaas-openai"
+  ],
+  "display_name": "EnMaaS",
+  "description": "Red Hat EnMaaS gateway; Anthropic Messages and OpenAI-compatible dialects, discovering models on both.",
+  "api_key_env": "ENMAAS_KEY",
+  "base_url": "https://api.enmaas.devshift.net",
+  "models": [
+    {
+      "name": "rits/zai-org/glm-5-3",
+      "auto_compact_token_limit": 800000
+    },
+    {
+      "name": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "auto_compact_token_limit": 800000
+    },
+    {
+      "name": "rits/thinkingmachines/Inkling-2-Small",
+      "auto_compact_token_limit": 800000
+    }
+  ],
+  "dynamic_models": true,
+  "supports_streaming": true,
+  "requires_auth": true
+}
