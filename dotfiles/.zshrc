@@ -88,6 +88,8 @@ devaipod-start() {
 #   rhtgoose-glm-high     unsandboxed EnMaaS session  (GLM 5.3, high effort)
 #   rhtgoose-muse         unsandboxed EnMaaS session  (Muse Spark, low effort)
 #   rhtgoose-muse-high    unsandboxed EnMaaS session  (Muse Spark, high effort)
+#   rhtgoose-inkling      unsandboxed EnMaaS session  (Inkling-2-Small, low effort)
+#   rhtgoose-inkling-high unsandboxed EnMaaS session  (Inkling-2-Small, high effort)
 #   rhtagoose             sandboxed session  (claude-sonnet-5)
 #   rhtagoose-bare        unsandboxed session (claude-sonnet-5)
 #   rhogoose              sandboxed session  (openai: gpt-5.6-luna / planner: gpt-5.6-terra)
@@ -302,6 +304,25 @@ rhtgoose-muse() {
 rhtgoose-muse-high() {
   GOOSE_PROVIDER="enmaas" \
   GOOSE_MODEL="rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4" \
+  GOOSE_THINKING_EFFORT="high" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
+  _goose_run -- goose "$@"
+}
+
+# EnMaaS hosted Inkling-2-Small (requires ENMAAS_KEY). Mirrors rhtgoose-glm pattern.
+rhtgoose-inkling() {
+  GOOSE_PROVIDER="enmaas" \
+  GOOSE_MODEL="rits/thinkingmachines/Inkling-2-Small" \
+  GOOSE_THINKING_EFFORT="low" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
+  _goose_run -- goose "$@"
+}
+
+rhtgoose-inkling-high() {
+  GOOSE_PROVIDER="enmaas" \
+  GOOSE_MODEL="rits/thinkingmachines/Inkling-2-Small" \
   GOOSE_THINKING_EFFORT="high" \
   GH_TOKEN="${GH_READ_TOKEN:-}" \
   GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
@@ -523,3 +544,10 @@ export REQUESTS_CA_BUNDLE="$HOME/.config/pulp/ca-bundle.pem"
 # Personal scripts (pulp-curl etc.)
 export PATH="$HOME/bin:$PATH"
 export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+# ─── goose OTel → Langfuse (local) ─────────────────────────────────────────
+# Exported here so any agent pane (herdr/comebye-launched goose) reports usage.
+export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:3000/api/public/otel"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic cGstbGYtZjdmMWI2YjJlMDNhNWEzZTA0MmZhYzU2OnNrLWxmLWVjMWY4MmVjOGQzNzAyMDVhMmJkYmE2ZTc3MmQzNTYzMWNmOWU3MGY0ZGM0OWM2NA=="
+export OTEL_SERVICE_NAME="goose"
