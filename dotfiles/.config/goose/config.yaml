@@ -133,13 +133,13 @@ extensions:
     bundled: true
 GOOSE_REVIEWER_POOL:
 - name: anthropic-review
-  provider: enmaas-anthropic
+  provider: enmaas
   model: rits/zai-org/glm-5-3
 - name: openai-review
-  provider: enmaas-openai
+  provider: enmaas
   model: gpt-6-luna
 - name: flash-review
-  provider: enmaas-openai
+  provider: enmaas
   model: gemini-3.8-flash
 providers:
   enmaas-anthropic:
@@ -154,6 +154,6 @@ providers:
     enabled: true
     model: rits/zai-org/glm-5-3
     configured: true
-active_provider: enmaas-anthropic
+active_provider: enmaas
 plugins:
 ATOMIC_CHAT_HOST: enmaas-openai
