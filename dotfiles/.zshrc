@@ -121,6 +121,8 @@ _rhtgoose_env() {
   GOOSE_MODEL="gemini-3.8-flash" \
   GOOSE_MAX_TOKENS="65536" \
   GOOSE_THINKING_EFFORT="low" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
   GOOSE_CONTEXT_LIMIT="1000000" \
   GOOSE_PLANNER_CONTEXT_LIMIT="1000000" \
   GIT_TERMINAL_PROMPT=0 \
@@ -201,6 +203,21 @@ _lwgoose_anthropic_env() {
   "$@"
 }
 
+# ── safe GitHub for agents: read-only PAT, SSH falls through to 1Password ───
+# Uses GH_READ_TOKEN from ~/.env_personal (read-only PAT: Contents read-only,
+# Issues/PR read+write for comments). SSH is no longer force-blocked: git over
+# SSH falls through to the 1Password agent, prompting the user's fingerprint,
+# so the user authorizes any SSH operation (including pushes) interactively.
+_goose_gh_readonly_env() {
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
+  GITLAB_TOKEN="${GL_READ_TOKEN:-}" \
+  GL_TOKEN="${GL_READ_TOKEN:-}" \
+  GLAB_TOKEN="${GL_READ_TOKEN:-}" \
+  GITLAB_HOST="gitlab.cee.redhat.com" \
+  "$@"
+}
+
 # _goose_run [--profile P] [--workdir W] [--allow-cwd] -- cmd [args...]
 _goose_run() {
   local profile="" workdir="" allow_cwd=0
@@ -227,118 +244,126 @@ _goose_run() {
 # ── interactive sessions (Personal / RHT) ────────────────────────────────────
 
 rhtgoose() {
-  _rhtgoose_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _rhtgoose_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 rhtgoose-bare() {
-  _rhtgoose_env _goose_run -- goose "$@"
+  _rhtgoose_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 # flash-lite variant
 rhtgoose-flash() {
-  _rhtgoose_flash_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _rhtgoose_flash_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 rhtgoose-flash-bare() {
-  _rhtgoose_flash_env _goose_run -- goose "$@"
+  _rhtgoose_flash_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 rhtagoose() {
-  _rhtgoose_anthropic_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _rhtgoose_anthropic_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 rhtagoose-bare() {
-  _rhtgoose_anthropic_env _goose_run -- goose "$@"
+  _rhtgoose_anthropic_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 # EnMaaS hosted GLM 5.3 (requires ENMAAS_KEY in the environment).
 # Low thinking effort by default for fast feedback; rhtgoose-glm-high for deep
 # reasoning. Mid-session: /model --effort {low,medium,high,max} (or xhigh=max).
 rhtgoose-glm() {
-  GOOSE_PROVIDER="enmaas-anthropic" \
+  GOOSE_PROVIDER="enmaas" \
   GOOSE_MODEL="rits/zai-org/glm-5-3" \
   GOOSE_THINKING_EFFORT="low" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
   _goose_run -- goose "$@"
 }
 
 rhtgoose-glm-high() {
-  GOOSE_PROVIDER="enmaas-anthropic" \
+  GOOSE_PROVIDER="enmaas" \
   GOOSE_MODEL="rits/zai-org/glm-5-3" \
   GOOSE_THINKING_EFFORT="high" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
   _goose_run -- goose "$@"
 }
 
 # EnMaaS hosted Muse Spark (requires ENMAAS_KEY). Mirrors rhtgoose-glm pattern.
 rhtgoose-muse() {
-  GOOSE_PROVIDER="enmaas-openai" \
+  GOOSE_PROVIDER="enmaas" \
   GOOSE_MODEL="rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4" \
   GOOSE_THINKING_EFFORT="low" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
   _goose_run -- goose "$@"
 }
 
 rhtgoose-muse-high() {
-  GOOSE_PROVIDER="enmaas-openai" \
+  GOOSE_PROVIDER="enmaas" \
   GOOSE_MODEL="rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4" \
   GOOSE_THINKING_EFFORT="high" \
+  GH_TOKEN="${GH_READ_TOKEN:-}" \
+  GITHUB_TOKEN="${GH_READ_TOKEN:-}" \
   _goose_run -- goose "$@"
 }
 
 rhogoose() {
-  _rhtgoose_openai_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _rhtgoose_openai_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 rhogoose-bare() {
-  _rhtgoose_openai_env _goose_run -- goose "$@"
+  _rhtgoose_openai_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 rholgoose() {
-  _rhtgoose_openai_luna_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _rhtgoose_openai_luna_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 rholgoose-bare() {
-  _rhtgoose_openai_luna_env _goose_run -- goose "$@"
+  _rhtgoose_openai_luna_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 rhtgoose-local() {
-  _rhtgoose_env _goose_run --profile goose-local --allow-cwd -- goose "$@"
+  _rhtgoose_env _goose_gh_readonly_env _goose_run --profile goose-local --allow-cwd -- goose "$@"
 }
 
 rhtgoose-local-bare() {
-  _rhtgoose_env _goose_run -- goose "$@"
+  _rhtgoose_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 # ── interactive sessions (Lightwell) ─────────────────────────────────────────
 
 lwgoose() {
-  _lwgoose_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _lwgoose_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 lwgoose-bare() {
-  _lwgoose_env _goose_run -- goose "$@"
+  _lwgoose_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 lwgoose-flash() {
-  _lwgoose_flash_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _lwgoose_flash_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 lwgoose-flash-bare() {
-  _lwgoose_flash_env _goose_run -- goose "$@"
+  _lwgoose_flash_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 lwagoose() {
-  _lwgoose_anthropic_env _goose_run --profile goose --allow-cwd -- goose "$@"
+  _lwgoose_anthropic_env _goose_gh_readonly_env _goose_run --profile goose --allow-cwd -- goose "$@"
 }
 
 lwagoose-bare() {
-  _lwgoose_anthropic_env _goose_run -- goose "$@"
+  _lwgoose_anthropic_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 lwgoose-local() {
-  _lwgoose_env _goose_run --profile goose-local --allow-cwd -- goose "$@"
+  _lwgoose_env _goose_gh_readonly_env _goose_run --profile goose-local --allow-cwd -- goose "$@"
 }
 
 lwgoose-local-bare() {
-  _lwgoose_env _goose_run -- goose "$@"
+  _lwgoose_env _goose_gh_readonly_env _goose_run -- goose "$@"
 }
 
 # ── recipe runner ─────────────────────────────────────────────────────────────
@@ -497,3 +522,4 @@ export REQUESTS_CA_BUNDLE="$HOME/.config/pulp/ca-bundle.pem"
 
 # Personal scripts (pulp-curl etc.)
 export PATH="$HOME/bin:$PATH"
+export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
